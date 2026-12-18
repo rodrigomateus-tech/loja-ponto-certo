@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Loja Ponto Certo</title>
+    <link rel="stylesheet" href="/app/style.css">
+    <script src="/app/app.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <header class="cabecalho">
+            <div>
+                <h1>Loja Ponto Certo</h1>
+                <p class="subtitulo">
+                    Desenvolvido por Rodrigo Mateus, com auxílio do Professor Possidônio da Firjan/Senai Maracanã.
+                </p>
+            </div>
+            <div class="cabecalho-direita">
+                <button id="restaurar-demo" type="button" class="btn-sutil oculto">Restaurar exemplo</button>
+                <span id="status-api" class="status-conexao">
+                    <span class="status-ponto" aria-hidden="true"></span>
+                    <span class="status-texto">Verificando conexão...</span>
+                </span>
+            </div>
+        </header>
+
+        <section class="resumo-barra" aria-label="Resumo do estoque">
+            <div class="resumo-item">
+                <span class="resumo-rotulo">Produtos</span>
+                <strong id="resumo-produtos" class="resumo-valor">0</strong>
+            </div>
+            <div class="resumo-item">
+                <span class="resumo-rotulo">Unidades em estoque</span>
+                <strong id="resumo-unidades" class="resumo-valor">0</strong>
+            </div>
+            <div class="resumo-item">
+                <span class="resumo-rotulo">Valor em estoque</span>
+                <strong id="resumo-valor" class="resumo-valor">R$ 0,00</strong>
+            </div>
+            <div class="resumo-item">
+                <span class="resumo-rotulo">Estoque baixo (até 5 un.)</span>
+                <strong id="resumo-baixo" class="resumo-valor">0</strong>
+            </div>
+        </section>
+
+        <section class="painel">
+            <div class="painel-topo">
+                <h2 id="titulo-form">Cadastrar produto</h2>
+                <span id="subtitulo-form" class="texto-apoio">Preencha os dados abaixo para incluir um item no estoque.</span>
+            </div>
+            <form id="form-produto" class="form-grade">
+                <label class="campo">
+                    <span>Código</span>
+                    <input id="codigo" type="number" min="1" step="1" placeholder="Ex.: 101" required>
+                </label>
+                <label class="campo campo-largo">
+                    <span>Nome do produto</span>
+                    <input id="nome" type="text" minlength="2" maxlength="120" placeholder="Ex.: Caderno universitário 200 folhas" required>
+                </label>
+                <label class="campo">
+                    <span>Preço (R$)</span>
+                    <input id="preco" type="number" min="0.01" step="0.01" placeholder="0,00" required>
+                </label>
+                <label class="campo">
+                    <span>Quantidade</span>
+                    <input id="quantidade" type="number" min="0" step="1" placeholder="0" required>
+                </label>
+                <label class="campo">
+                    <span>Categoria</span>
+                    <select id="categoria_codigo" required></select>
+                </label>
+                <div class="acoes-form">
+                    <button type="submit" id="salvar" class="btn-primario">Cadastrar</button>
+                    <button type="button" id="cancelar" class="btn-neutro oculto">Cancelar edição</button>
+                </div>
+            </form>
+        </section>
+
+        <details class="painel painel-categorias">
+            <summary>
+                <span>Gerenciar categorias</span>
+                <span class="resumo-toggle">Adicionar ou remover categorias do banco</span>
+            </summary>
+            <div class="conteudo-categorias">
+                <form id="form-categoria" class="form-categoria">
+                    <label class="campo">
+                        <span>Código</span>
+                        <input id="cat-codigo" type="number" min="1" step="1" placeholder="Ex.: 3" required>
+                    </label>
+                    <label class="campo">
+                        <span>Nome da categoria</span>
+                        <input id="cat-nome" type="text" minlength="2" maxlength="80" placeholder="Ex.: Escritório" required>
+                    </label>
+                    <div class="acoes-form">
+                        <button type="submit" id="salvar-categoria" class="btn-primario">Adicionar</button>
+                    </div>
+                </form>
+                <ul id="lista-categorias" class="lista-categorias"></ul>
+            </div>
+        </details>
+
+        <section class="painel">
+            <div class="linha-titulo">
+                <div>
+                    <h2>Produtos cadastrados</h2>
+                    <p class="texto-apoio">Use os botões + e - na coluna de estoque para registrar entradas e saídas.</p>
+                </div>
+                <div class="acoes-titulo">
+                    <button id="limpar-filtros" type="button" class="btn-sutil">Limpar filtros</button>
+                    <button id="atualizar" type="button" class="btn-neutro">Atualizar</button>
+                </div>
+            </div>
+
+            <div class="barra-filtros">
+                <label class="campo">
+                    <span>Buscar</span>
+                    <input id="filtro-busca" type="search" placeholder="Nome ou código do produto">
+                </label>
+                <label class="campo">
+                    <span>Categoria</span>
+                    <select id="filtro-categoria">
+                        <option value="">Todas as categorias</option>
+                    </select>
+                </label>
+                <label class="campo-checkbox">
+                    <input id="filtro-estoque-baixo" type="checkbox">
+                    <span>Apenas estoque baixo</span>
+                </label>
+            </div>
+
+            <p id="mensagem" class="mensagem info" role="status">Carregando produtos...</p>
+
+            <div class="tabela-rolagem">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="col-codigo">Cód.</th>
+                            <th>Produto</th>
+                            <th>Categoria</th>
+                            <th class="col-numero">Preço</th>
+                            <th class="col-estoque">Estoque</th>
+                            <th class="col-numero">Subtotal</th>
+                            <th class="col-acoes">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-produtos"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="rodape">
+            <p>
+                Desenvolvido por Rodrigo Mateus, com auxílio do Professor Possidônio da Firjan/Senai Maracanã.
+            </p>
+        </footer>
+    </main>
+
+    <dialog id="modal-movimentacao" class="modal">
+        <form id="form-movimentacao" method="dialog">
+            <h3 id="titulo-movimentacao">Movimentar estoque</h3>
+            <p id="descricao-movimentacao" class="texto-modal"></p>
+            <label class="campo">
+                <span>Quantidade</span>
+                <input id="qtd-movimentacao" type="number" min="1" step="1" value="1" required>
+            </label>
+            <div class="acoes-modal">
+                <button type="button" id="cancelar-movimentacao" class="btn-neutro">Cancelar</button>
+                <button type="submit" id="confirmar-movimentacao" class="btn-primario">Confirmar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="modal-exclusao" class="modal">
+        <div class="conteudo-modal">
+            <h3>Confirmar exclusão</h3>
+            <p id="descricao-exclusao" class="texto-modal"></p>
+            <div class="acoes-modal">
+                <button type="button" id="cancelar-exclusao" class="btn-neutro">Cancelar</button>
+                <button type="button" id="confirmar-exclusao" class="btn-perigo">Excluir</button>
+            </div>
+        </div>
+    </dialog>
+</body>
+</html>

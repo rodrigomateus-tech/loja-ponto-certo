@@ -1,0 +1,18 @@
+# Padronização de fim de linha (LF) para evitar conflitos entre Windows e Linux
+* text=auto eol=lf
+
+# Linguagens principais detectadas pelo GitHub Linguist
+*.py text eol=lf linguist-detectable=true
+*.js text eol=lf linguist-detectable=true
+*.html text eol=lf linguist-detectable=true
+*.css text eol=lf linguist-detectable=true
+*.sql text eol=lf linguist-detectable=true
+
+# Arquivos de documentação e apoio
+*.md text eol=lf linguist-documentation
+*.txt text eol=lf
+*.json text eol=lf
+.env.example text eol=lf
+
+# Evita que o HTML da demo estática distorça a proporção de Python no gráfico do GitHub
+demo.html text eol=lf linguist-generated=true
